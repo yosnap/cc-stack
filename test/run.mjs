@@ -5,14 +5,14 @@ import { execFileSync } from 'node:child_process'; import assert from 'node:asse
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-stack-'));
+const HOME = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cc-stack-')));
 const PROJ = path.join(HOME, 'proj');
 fs.mkdirSync(path.join(HOME, '.claude', 'agents'), { recursive: true }); fs.mkdirSync(PROJ);
 const fake = path.join(ROOT, 'test', 'fake-claude.cjs'); fs.chmodSync(fake, 0o755);
 const J = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const W = (f, o) => fs.writeFileSync(f, typeof o === 'string' ? o : JSON.stringify(o));
 const ccx = (args, cwd = PROJ) => execFileSync(path.join(ROOT, 'bin', 'ccx'), args, {
-  cwd, encoding: 'utf8', env: { ...process.env, HOME, CCX_CLAUDE_BIN: fake, CLAUDE_CONFIG_DIR: '' },
+  cwd, encoding: 'utf8', env: { ...process.env, HOME, CCX_CLAUDE_BIN: fake, CLAUDE_CONFIG_DIR: '', FAKE_CONNECTORS: 'Gmail,ElevenLabs,ElevenLabs (2),Zoom for Claude' },
 });
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('  ✔', name); };
 
@@ -70,6 +70,22 @@ t('models: global + link de agente propio', () => {
 t('restore: devuelve MCPs al ámbito usuario', () => {
   ccx(['restore']);
   assert.deepEqual(Object.keys(J(path.join(HOME, '.claude.json')).mcpServers).sort(), ['Bloom', 'ClickUp', 'Context7']);
+});
+t('connectors: off --all --except, on, sin duplicados y resto intacto', () => {
+  const cjf = path.join(HOME, '.claude.json'); const before = J(cjf);
+  ccx(['connectors', 'off', '--all', '--except=gmail']);
+  let d = J(cjf).projects[PROJ].disabledMcpServers;
+  assert.deepEqual(d.sort(), ['claude.ai ElevenLabs', 'claude.ai ElevenLabs 2', 'claude.ai Zoom for Claude']);
+  assert.deepEqual(J(cjf).mcpServers, before.mcpServers);
+  ccx(['connectors', 'off', 'zoom', 'Gmail']);
+  d = J(cjf).projects[PROJ].disabledMcpServers;
+  assert.equal(d.length, 4); assert.equal(new Set(d).size, 4);
+  ccx(['connectors', 'on', 'gmail']);
+  assert.ok(!J(cjf).projects[PROJ].disabledMcpServers.includes('claude.ai Gmail'));
+  assert.ok(fs.readdirSync(HOME).some((f) => f.startsWith('.claude.json.bak-ccx-')));
+  assert.ok(!fs.readdirSync(HOME).some((f) => f.includes('.tmp-ccx-')));
+  assert.match(ccx(['connectors']), /○.*Zoom for Claude/);
+  assert.match(ccx(['status']), /conectores claude.ai apagados: .*Zoom/);
 });
 t('doctor y status no fallan', () => { ccx(['doctor']); ccx(['status']); });
 

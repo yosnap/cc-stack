@@ -43,6 +43,8 @@ Dentro de Claude Code: `/cc-stack:stack` y `/cc-stack:models`.
 | `ccx init [--core=a,b] [--keep=MCP,…]` | Crea el catálogo de MCPs y plugins, define el core, activa tool search y fija los modelos globales |
 | `ccx use [perfil\|mcp:X\|plugin:Y …]` | Elige qué carga el proyecto actual (interactivo si no pasas nada) |
 | `ccx use --list` / `--none` | Muestra las opciones en JSON / deja el proyecto solo con el core |
+| `ccx connectors [--refresh]` | Lista los conectores de claude.ai y cuáles están apagados en este proyecto |
+| `ccx connectors off\|on <nombres…\|--all> [--except=a,b]` | Apaga/enciende conectores solo en el proyecto actual (toggle de `/mcp`: `disabledMcpServers` en `~/.claude.json`, con copia `.bak-ccx-*` y escritura atómica). No toca ajustes globales. Cierra Claude Code antes de aplicar y reinícialo después: una sesión abierta puede reescribir `~/.claude.json` al salir |
 | `ccx models [show]` | Muestra la tabla de modelos por rol (global y proyecto) |
 | `ccx models set k=v … [--global]` | Cambia roles (`coder=opus`) o fija versiones (`pin.sonnet=<id>`) |
 | `ccx models reset [--global]` | Vuelve a los valores por defecto |

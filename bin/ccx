@@ -13,13 +13,14 @@ import { fileURLToPath } from 'node:url';
 // ---------- rutas ----------
 const HOME = os.homedir();
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(HOME, '.claude');
-const CLAUDE_JSON = process.env.CLAUDE_CONFIG_DIR
+const CLAUDE_JSON = process.env.CCX_CLAUDE_JSON || (process.env.CLAUDE_CONFIG_DIR
   ? path.join(process.env.CLAUDE_CONFIG_DIR, '.claude.json')
-  : path.join(HOME, '.claude.json');
+  : path.join(HOME, '.claude.json'));
 const STACK_DIR = process.env.CC_STACK_DIR || path.join(HOME, '.config', 'cc-stack');
 const CATALOG = path.join(STACK_DIR, 'catalog.json');
 const PROFILES = path.join(STACK_DIR, 'profiles.json');
 const MODELS = path.join(STACK_DIR, 'models.json');
+const CONNECTORS = path.join(STACK_DIR, 'connectors.json');
 const PLUGIN_ROOT = path.dirname(path.dirname(fs.realpathSync(fileURLToPath(import.meta.url))));
 const CLAUDE_BIN = process.env.CCX_CLAUDE_BIN || 'claude';
 
@@ -347,6 +348,92 @@ function cmdModels(argv) {
   log(c.d('\n  Reinicia Claude Code para aplicar.'));
 }
 
+// ---------- conectores de claude.ai (por proyecto) ----------
+// Se apagan con el mismo mecanismo que el toggle de /mcp:
+// ~/.claude.json -> projects[<ruta>].disabledMcpServers. No toca ajustes globales.
+const CONN_PREFIX = 'claude.ai ';
+const normConn = (n) => n.replace(/\s*\((\d+)\)$/, ' $1').trim(); // "ElevenLabs (2)" -> "ElevenLabs 2"
+function projectKey(cj) {
+  const keys = Object.keys(cj.projects || {});
+  return keys.find((k) => k === CWD) || keys.find((k) => k.normalize('NFC') === CWD.normalize('NFC')) || CWD;
+}
+function disabledHere() {
+  const cj = readJSON(CLAUDE_JSON, {});
+  return cj.projects?.[projectKey(cj)]?.disabledMcpServers || [];
+}
+function discoverConnectors() {
+  const r = spawnSync(CLAUDE_BIN, ['mcp', 'list'], { encoding: 'utf8', timeout: 90000 });
+  if (r.error || r.status !== 0) return null;
+  const found = [];
+  for (const line of (r.stdout || '').split('\n')) {
+    const m = line.match(/^(claude\.ai [^:]+?):\s/);
+    if (m) found.push(normConn(m[1]));
+  }
+  return found;
+}
+function knownConnectors({ refresh = false } = {}) {
+  const saved = readJSON(CONNECTORS, { names: [] }).names || [];
+  let names = saved;
+  if (refresh || !saved.length) {
+    const found = discoverConnectors();
+    if (found) {
+      names = [...new Set([...saved, ...found])].sort();
+      if (names.join('|') !== saved.join('|')) writeJSON(CONNECTORS, { names }, { bak: false });
+    } else if (!saved.length) log(c.y('  ⚠ No pude listar los conectores con `claude mcp list`; añádelos a ' + CONNECTORS + ' ({"names":["claude.ai Gmail"]})'));
+  }
+  const off = disabledHere().filter((n) => n.startsWith(CONN_PREFIX));
+  return [...new Set([...names, ...off])].sort();
+}
+function resolveConnectors(args, known) {
+  return args.flatMap((a) => a.split(',')).filter(Boolean).map((a) => {
+    const q = normConn(a).toLowerCase().replace(/^claude\.ai\s+/, '');
+    const hit = known.filter((k) => k.slice(CONN_PREFIX.length).toLowerCase() === q);
+    if (hit.length === 1) return hit[0];
+    const part = known.filter((k) => k.slice(CONN_PREFIX.length).toLowerCase().includes(q));
+    if (part.length === 1) return part[0];
+    return die(`Conector ${part.length ? 'ambiguo' : 'desconocido'}: "${a}"${part.length ? ' (' + part.join(', ') + ')' : ''}. Lista: ccx connectors`);
+  });
+}
+// Escritura segura: copia previa, fichero temporal + rename, resto del JSON intacto.
+function saveDisabled(list) {
+  const raw = fs.readFileSync(CLAUDE_JSON, 'utf8');
+  const cj = JSON.parse(raw);
+  const key = projectKey(cj);
+  cj.projects = cj.projects || {};
+  cj.projects[key] = cj.projects[key] || {};
+  cj.projects[key].disabledMcpServers = [...new Set(list)];
+  const d = new Date(); const p2 = (n) => String(n).padStart(2, '0');
+  const bak = `${CLAUDE_JSON}.bak-ccx-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+  fs.writeFileSync(bak, raw, { mode: 0o600 });
+  const tmp = `${CLAUDE_JSON}.tmp-ccx-${process.pid}`;
+  const mode = fs.statSync(CLAUDE_JSON).mode & 0o777;
+  fs.writeFileSync(tmp, JSON.stringify(cj, null, 2) + '\n', { mode });
+  fs.renameSync(tmp, CLAUDE_JSON);
+  return { key, bak };
+}
+function cmdConnectors(argv) {
+  const { flags, rest } = parseFlags(argv);
+  const action = ['off', 'on'].includes(rest[0]) ? rest.shift() : 'list';
+  if (!fs.existsSync(CLAUDE_JSON)) die(`No existe ${CLAUDE_JSON}`);
+  const known = knownConnectors({ refresh: !!flags.refresh || action !== 'list' });
+  const off = new Set(disabledHere());
+  if (action === 'list') {
+    log(c.b(`Conectores de claude.ai en ${path.basename(CWD)}`) + c.d('  (○ apagado en este proyecto)'));
+    if (!known.length) log(c.d('  (ninguno conocido; prueba --refresh)'));
+    for (const k of known) log(`  ${off.has(k) ? c.d('○') : c.g('●')} ${k.slice(CONN_PREFIX.length)}`);
+    return;
+  }
+  if (!rest.length && !flags.all) die(`Uso: ccx connectors ${action} <nombres…> | --all [--except=a,b]`);
+  const except = new Set(resolveConnectors(typeof flags.except === 'string' ? [flags.except] : [], known));
+  const targets = flags.all ? known.filter((k) => !except.has(k)) : resolveConnectors(rest, known).filter((k) => !except.has(k));
+  const next = action === 'off' ? new Set([...off, ...targets]) : new Set([...off].filter((n) => !targets.includes(n)));
+  if ([...next].sort().join('|') === [...off].sort().join('|')) { log(c.d('  Sin cambios.')); return; }
+  const { key, bak } = saveDisabled([...next]);
+  log(`${c.g('✔')} ${action === 'off' ? 'Apagados' : 'Encendidos'} ${targets.length} conectores en ${key}`);
+  log(c.d(`  Copia: ${bak}`));
+  log(c.d('  Reinicia Claude Code para aplicar. Si hay una sesión abierta, ciérrala ANTES de ejecutar esto: al salir podría reescribir ~/.claude.json y deshacerlo.'));
+}
+
 // ---------- doctor ----------
 function estimateTokens(obj) { return Math.round(JSON.stringify(obj).length / 4); }
 function cmdDoctor() {
@@ -389,6 +476,8 @@ function cmdStatus() {
   log(`  perfiles: ${st.profiles.join(', ') || c.d('—')}`);
   log(`  mcp:      ${st.mcp.join(', ') || c.d('—')}`);
   log(`  plugins:  ${st.plugins.join(', ') || c.d('—')}  ${c.d('(+ core: ' + ((cat.core || []).join(', ') || '—') + ')')}`);
+  const offC = disabledHere().filter((n) => n.startsWith(CONN_PREFIX));
+  log(`  conectores claude.ai apagados: ${offC.length ? offC.map((n) => n.slice(CONN_PREFIX.length)).join(', ') : c.d('ninguno')}`);
   log(''); printModels();
 }
 async function cmdLaunch(argv) {
@@ -416,6 +505,8 @@ const HELP = `${c.b('ccx')} — perfiles y modelos para Claude Code
   ccx init [--core=a,b] [--keep=MCP,…]   Catálogo de MCPs/plugins, core, tool search, modelos globales
   ccx use [perfil|mcp:X|plugin:Y …]     Elegir qué carga este proyecto (interactivo sin args)
   ccx use --list | --none               Ver opciones (JSON) / dejar el proyecto solo con el core
+  ccx connectors [--refresh]            Conectores de claude.ai y cuáles están apagados en este proyecto
+  ccx connectors off|on <nombres…|--all> [--except=a,b]   Apagar/encender conectores solo en este proyecto
   ccx models [show]                     Ver modelos por rol (global y proyecto)
   ccx models set coder=opus pin.sonnet=claude-sonnet-5-5 [--global]
   ccx models reset [--global]           Volver a los valores por defecto
@@ -429,7 +520,7 @@ const HELP = `${c.b('ccx')} — perfiles y modelos para Claude Code
   Valores: opus | sonnet | haiku | inherit | <id de modelo>
 `;
 const [cmd, ...argv] = process.argv.slice(2);
-const table = { restore: cmdRestore, version: cmdVersion, '--version': cmdVersion, init: cmdInit, use: cmdUse, models: cmdModels, doctor: cmdDoctor, status: cmdStatus, launch: cmdLaunch };
+const table = { restore: cmdRestore, version: cmdVersion, '--version': cmdVersion, init: cmdInit, use: cmdUse, models: cmdModels, connectors: cmdConnectors, doctor: cmdDoctor, status: cmdStatus, launch: cmdLaunch };
 if (!cmd || cmd === 'help' || cmd === '-h' || cmd === '--help') log(HELP);
 else if (table[cmd]) await table[cmd](argv);
 else die(`Comando desconocido: ${cmd}\n\n${HELP}`);

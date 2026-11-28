@@ -15,3 +15,6 @@ El CLI `ccx` (de este plugin) hace todo el trabajo. Si no está en el PATH, usa 
 Para crear o editar perfiles: el archivo es `~/.config/cc-stack/profiles.json` con la forma
 `{"profiles": {"<nombre>": {"description": "...", "mcp": ["NombreMCP"], "plugins": ["plugin@marketplace"]}}}`.
 Los nombres de MCP deben existir en `~/.config/cc-stack/catalog.json` (no muestres su contenido: contiene credenciales).
+
+## Conectores de claude.ai por proyecto
+Los conectores (Gmail, Heygen, Zoom…) llegan de la cuenta, no de ficheros. Para apagarlos solo en este proyecto: `ccx connectors` (lista), `ccx connectors off <nombres…|--all> [--except=a,b]`, `ccx connectors on …`. Escribe `disabledMcpServers` en `~/.claude.json` (con copia `.bak-ccx-*`). No uses `disableClaudeAiConnectors` (es global e irreversible por proyecto). Avisa de que hay que cerrar Claude Code y reiniciarlo: una sesión abierta puede reescribir `~/.claude.json` al salir y deshacerlo.
