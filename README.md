@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="cc-stack: gasta menos en Claude Code cargando en cada proyecto solo sus herramientas y usando el modelo adecuado para cada tarea" width="100%">
+  <img src="https://raw.githubusercontent.com/yosnap/cc-stack/main/.github/assets/banner.svg" alt="cc-stack: gasta menos en Claude Code cargando en cada proyecto solo sus herramientas y usando el modelo adecuado para cada tarea" width="100%">
 </p>
 
 <p align="center">

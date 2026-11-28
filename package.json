@@ -1,14 +1,46 @@
 {
   "name": "cc-stack",
   "version": "0.2.0",
-  "description": "Perfiles de MCPs/plugins por proyecto y modelos por rol para Claude Code.",
+  "description": "Gasta menos en Claude Code: perfiles de MCPs y plugins por proyecto y el modelo adecuado para cada rol.",
   "type": "module",
-  "bin": { "cc-stack": "bin/ccx", "ccx": "bin/ccx", "cx": "bin/cx" },
-  "scripts": { "test": "node test/run.mjs" },
-  "engines": { "node": ">=18" },
-  "files": ["bin", "agents", "skills", "templates", ".claude-plugin", "LICENSE"],
+  "bin": {
+    "cc-stack": "bin/ccx",
+    "ccx": "bin/ccx",
+    "cx": "bin/cx"
+  },
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "agents",
+    "skills",
+    "templates",
+    ".claude-plugin",
+    "LICENSE"
+  ],
   "author": "Paulo · iServisat (https://sn4p.dev)",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/yosnap/cc-stack.git" },
-  "keywords": ["claude-code", "mcp", "plugins", "context-engineering", "cost"]
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yosnap/cc-stack.git"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "anthropic",
+    "mcp",
+    "ai-agents",
+    "developer-tools",
+    "cli",
+    "token-optimization",
+    "llm"
+  ],
+  "homepage": "https://github.com/yosnap/cc-stack#readme",
+  "bugs": {
+    "url": "https://github.com/yosnap/cc-stack/issues"
+  }
 }
