@@ -8,8 +8,6 @@
 ## Instalar
 
 ```bash
-npx cc-stack install
-# mientras no esté publicado en npm:
 npx github:yosnap/cc-stack install
 ```
 
@@ -46,7 +44,7 @@ Antes de modificar un archivo, `install` guarda una copia de seguridad junto a �
 ### Sin preguntas (scripts)
 
 ```bash
-npx cc-stack install --core=ak@agentkit,security@agentkit --keep=Context7
+npx github:yosnap/cc-stack install --core=ak@agentkit,security@agentkit --keep=Context7
 ```
 
 `--keep` admite una lista separada por comas, que puede estar vacía. `--yes` no cambia el core ni mueve MCPs.
@@ -56,7 +54,7 @@ npx cc-stack install --core=ak@agentkit,security@agentkit --keep=Context7
 - **Si tus cuentas comparten `~/.claude`** (cambias con `/login`), con instalar una vez basta.
 - **Si cada cuenta tiene su propia carpeta** (`CLAUDE_CONFIG_DIR`, típico de los switchers de cuentas), instala en cada una:
   ```bash
-  CLAUDE_CONFIG_DIR=~/.ccs/instances/empresa npx cc-stack install
+  CLAUDE_CONFIG_DIR=~/.ccs/instances/empresa npx github:yosnap/cc-stack install
   ```
 
 Los perfiles, el catálogo y los modelos globales viven en `~/.config/cc-stack` y se comparten entre todas las cuentas. Puedes cambiar esa carpeta con `CC_STACK_DIR`.
@@ -64,7 +62,7 @@ Los perfiles, el catálogo y los modelos globales viven en `~/.config/cc-stack` 
 ## Actualizar
 
 ```bash
-npx cc-stack@latest install
+npx github:yosnap/cc-stack#main install
 ```
 
 Vuelve a copiar el paquete a la carpeta estable y reinstala el plugin. Es idempotente: no duplica el bloque de `CLAUDE.md`.
@@ -72,9 +70,9 @@ Vuelve a copiar el paquete a la carpeta estable y reinstala el plugin. Es idempo
 ## Desinstalar
 
 ```bash
-npx cc-stack uninstall            # pregunta si devolver los MCPs al ámbito usuario
-npx cc-stack uninstall --restore  # sin preguntar, los devuelve
-npx cc-stack uninstall --no-restore
+npx github:yosnap/cc-stack uninstall            # pregunta si devolver los MCPs al ámbito usuario
+npx github:yosnap/cc-stack uninstall --restore  # sin preguntar, los devuelve
+npx github:yosnap/cc-stack uninstall --no-restore
 ```
 
 Opcionalmente devuelve los MCPs al ámbito usuario (`ccx restore`). Después desinstala el plugin, quita el bloque de `CLAUDE.md` (antes guarda `CLAUDE.md.bak-cc-stack-uninstall`), borra los lanzadores que creó cc-stack y la carpeta estable, pero solo si contiene el marcador `.cc-stack-install`. No borra `~/.config/cc-stack` ni las copias de seguridad.

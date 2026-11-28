@@ -29,12 +29,10 @@ Haiku  → documenta (stack-docs) y hace tareas mecánicas (stack-quick)
 ## Instalación rápida
 
 ```bash
-npx cc-stack install
-# mientras no esté publicado en npm:
 npx github:yosnap/cc-stack install
 ```
 
-Compatible con macOS, Linux y Windows (PowerShell, cmd o Git Bash). Windows solo está cubierto por los tests y el CI; no se ha probado en un equipo Windows real. Desinstalar: `npx cc-stack uninstall`.
+Compatible con macOS, Linux y Windows (PowerShell, cmd o Git Bash). Windows solo está cubierto por los tests y el CI; no se ha probado en un equipo Windows real. Desinstalar: `npx github:yosnap/cc-stack uninstall`.
 
 Antes de modificar cualquier archivo guarda una copia de seguridad. Tienes los detalles en [docs/instalacion.md](docs/instalacion.md).
 
@@ -66,7 +64,7 @@ Dentro de Claude Code: `/cc-stack:stack` y `/cc-stack:models`.
 | `ccx status` · `ccx doctor` | Estado del proyecto · diagnóstico de consumo |
 | `ccx restore [MCP …]` | Devuelve MCPs al ámbito usuario (deshacer) |
 | `cx [args]` | Lanza `claude` con el perfil del proyecto |
-| `ccx version` · `ccx install` · `ccx uninstall` | Versión · instala o desinstala cc-stack (es lo que ejecuta `npx cc-stack …`) |
+| `ccx version` · `ccx install` · `ccx uninstall` | Versión · instala o desinstala cc-stack (es lo que ejecuta `npx github:yosnap/cc-stack …`) |
 
 ## Documentación
 

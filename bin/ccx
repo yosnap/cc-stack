@@ -475,7 +475,7 @@ const HELP = `${c.b('ccx')} — perfiles y modelos para Claude Code
   ccx models link <agente> <rol>        Hacer que un subagente tuyo siga un rol (p. ej. fullstack-developer coder)
   ccx status | doctor                   Estado del proyecto / diagnóstico de consumo
   ccx restore [MCP …]                   Devolver MCPs del catálogo al ámbito usuario (deshacer)
-  ccx install [flags de init]           Instala ccx/cx, el plugin y el reparto de modelos (lo que hace npx cc-stack install)
+  ccx install [flags de init]           Instala ccx/cx, el plugin y el reparto de modelos (lo que hace npx github:yosnap/cc-stack install)
   ccx uninstall [--restore|--no-restore] Quita plugin, bloque de CLAUDE.md y comandos
   ccx version
   cx [args de claude]                   Alias: elige perfiles si hace falta y arranca claude
