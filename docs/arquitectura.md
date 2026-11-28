@@ -11,10 +11,11 @@ cc-stack/
 │   └── models/SKILL.md      # /cc-stack:models → ccx models
 ├── bin/
 │   ├── ccx                  # CLI (Node, sin dependencias)
-│   └── cx                   # lanzador → ccx launch
+│   ├── cx                   # lanzador → ccx launch (Node)
+│   └── lib/                 # util, platform (Windows/rutas/claves), install
 ├── templates/CLAUDE.snippet.md
 ├── examples/profiles.json
-├── install.sh · uninstall.sh
+├── install.sh · uninstall.sh  # envoltorios de `ccx install` / `ccx uninstall`
 └── test/                    # test de humo con claude simulado
 ```
 
@@ -28,7 +29,7 @@ cc-stack/
 | `~/.claude.json` | ✔ | vía `claude mcp …` | MCPs de usuario y locales por proyecto |
 | `~/.claude/settings.json` | ✔ | ✔ | `model`, `env` (tool search, pins), `enabledPlugins` |
 | `~/.claude/agents/*.md` | ✔ | overrides generados, `link` | Modelo de los agentes |
-| `~/.claude/CLAUDE.md` | | `install.sh` | Bloque de delegación |
+| `~/.claude/CLAUDE.md` | | `ccx install` | Bloque de delegación |
 | `<proyecto>/.claude/cc-stack.json` | ✔ | ✔ | Estado del proyecto: perfiles, MCPs, plugins, overrides de modelos |
 | `<proyecto>/.claude/settings.local.json` | ✔ | ✔ | Plugins del proyecto, `model` y `env` del proyecto |
 | `<proyecto>/.claude/agents/stack-*.md` | ✔ | ✔ | Overrides de modelo por proyecto |

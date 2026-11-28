@@ -17,10 +17,12 @@ Haiku  → documenta (stack-docs) y hace tareas mecánicas (stack-quick)
 ## Instalación rápida
 
 ```bash
-git clone https://github.com/yosnap/cc-stack.git ~/Developer/cc-stack
-cd ~/Developer/cc-stack
-./install.sh
+npx cc-stack install
+# mientras no esté publicado en npm:
+npx github:yosnap/cc-stack install
 ```
+
+Funciona igual en macOS, Linux y Windows (PowerShell, cmd o Git Bash). Desinstalar: `npx cc-stack uninstall`.
 
 Antes de modificar cualquier archivo guarda una copia de seguridad. Tienes los detalles en [docs/instalacion.md](docs/instalacion.md).
 

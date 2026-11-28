@@ -6,9 +6,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { spawnSync, spawn } from 'node:child_process';
-import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { c, log, die, isTTY, readJSON, backup, writeJSON, parseFlags, ask } from './lib/util.mjs';
+import { claudeRun, claudeSpawn, claudeBinName, matchingProjectKeys, projectKeyFor } from './lib/platform.mjs';
+import { cmdInstall, cmdUninstall } from './lib/install.mjs';
 
 // ---------- rutas ----------
 const HOME = os.homedir();
@@ -22,7 +23,6 @@ const PROFILES = path.join(STACK_DIR, 'profiles.json');
 const MODELS = path.join(STACK_DIR, 'models.json');
 const CONNECTORS = path.join(STACK_DIR, 'connectors.json');
 const PLUGIN_ROOT = path.dirname(path.dirname(fs.realpathSync(fileURLToPath(import.meta.url))));
-const CLAUDE_BIN = process.env.CCX_CLAUDE_BIN || 'claude';
 
 const CWD = process.cwd();
 const P_DIR = path.join(CWD, '.claude');
@@ -47,50 +47,11 @@ const DEFAULT_MODELS = {
 };
 
 // ---------- utilidades ----------
-const c = {
-  b: (s) => `\x1b[1m${s}\x1b[0m`, d: (s) => `\x1b[2m${s}\x1b[0m`,
-  g: (s) => `\x1b[32m${s}\x1b[0m`, y: (s) => `\x1b[33m${s}\x1b[0m`, r: (s) => `\x1b[31m${s}\x1b[0m`,
-};
-const log = (...a) => console.log(...a);
-const die = (m, code = 1) => { console.error(c.r('✖ ') + m); process.exit(code); };
-
-function readJSON(f, fallback) {
-  try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) {
-    if (e.code === 'ENOENT') return structuredClone(fallback);
-    die(`No puedo leer ${f}: ${e.message}`);
-  }
-}
-const backedUp = new Set();
-function backup(f) {
-  if (backedUp.has(f) || !fs.existsSync(f)) return;
-  const stamp = new Date().toISOString().slice(0, 10);
-  const b = `${f}.bak-cc-stack-${stamp}`;
-  if (!fs.existsSync(b)) fs.copyFileSync(f, b);
-  backedUp.add(f);
-}
-function writeJSON(f, data, { secret = false, bak = true } = {}) {
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  if (bak) backup(f);
-  fs.writeFileSync(f, JSON.stringify(data, null, 2) + '\n', { mode: secret ? 0o600 : 0o644 });
-  if (secret) fs.chmodSync(f, 0o600);
-}
 function claude(args, { quiet = false } = {}) {
-  const r = spawnSync(CLAUDE_BIN, args, { encoding: 'utf8' });
-  if (r.error) die(`No encuentro el binario "${CLAUDE_BIN}" (${r.error.message})`);
+  const r = claudeRun(args);
+  if (r.error) die(`No encuentro el binario "${claudeBinName()}" (${r.error.message})`);
   if (r.status !== 0 && !quiet) console.error(c.y(`  ⚠ claude ${args.slice(0, 3).join(' ')}: ${(r.stderr || r.stdout).trim()}`));
   return r.status === 0;
-}
-function parseFlags(argv) {
-  const flags = {}; const rest = [];
-  for (const a of argv) {
-    if (a.startsWith('--')) { const [k, v] = a.slice(2).split('='); flags[k] = v ?? true; } else rest.push(a);
-  }
-  return { flags, rest };
-}
-const isTTY = process.stdin.isTTY && process.stdout.isTTY;
-async function ask(q) {
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const a = await rl.question(q); rl.close(); return a.trim();
 }
 async function multiSelect(title, options, preselected = []) {
   // options: [{id,label}]
@@ -353,16 +314,13 @@ function cmdModels(argv) {
 // ~/.claude.json -> projects[<ruta>].disabledMcpServers. No toca ajustes globales.
 const CONN_PREFIX = 'claude.ai ';
 const normConn = (n) => n.replace(/\s*\((\d+)\)$/, ' $1').trim(); // "ElevenLabs (2)" -> "ElevenLabs 2"
-function projectKey(cj) {
-  const keys = Object.keys(cj.projects || {});
-  return keys.find((k) => k === CWD) || keys.find((k) => k.normalize('NFC') === CWD.normalize('NFC')) || CWD;
-}
+// Claves equivalentes en ~/.claude.json (en Windows puede haber \ y /, otra unidad en mayúsculas, NFC/NFD).
 function disabledHere() {
   const cj = readJSON(CLAUDE_JSON, {});
-  return cj.projects?.[projectKey(cj)]?.disabledMcpServers || [];
+  return [...new Set(matchingProjectKeys(cj, CWD).flatMap((k) => cj.projects[k]?.disabledMcpServers || []))];
 }
 function discoverConnectors() {
-  const r = spawnSync(CLAUDE_BIN, ['mcp', 'list'], { encoding: 'utf8', timeout: 90000 });
+  const r = claudeRun(['mcp', 'list'], { timeout: 90000 });
   if (r.error || r.status !== 0) return null;
   const found = [];
   for (const line of (r.stdout || '').split('\n')) {
@@ -398,15 +356,18 @@ function resolveConnectors(args, known) {
 function saveDisabled(list) {
   const raw = fs.readFileSync(CLAUDE_JSON, 'utf8');
   const cj = JSON.parse(raw);
-  const key = projectKey(cj);
+  const key = projectKeyFor(cj, CWD);
   cj.projects = cj.projects || {};
-  cj.projects[key] = cj.projects[key] || {};
-  cj.projects[key].disabledMcpServers = [...new Set(list)];
+  // se escribe en todas las claves equivalentes para que no se desincronicen
+  for (const k of new Set([key, ...matchingProjectKeys(cj, CWD)])) {
+    cj.projects[k] = cj.projects[k] || {};
+    cj.projects[k].disabledMcpServers = [...new Set(list)];
+  }
   const d = new Date(); const p2 = (n) => String(n).padStart(2, '0');
   const bak = `${CLAUDE_JSON}.bak-ccx-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
   fs.writeFileSync(bak, raw, { mode: 0o600 });
   const tmp = `${CLAUDE_JSON}.tmp-ccx-${process.pid}`;
-  const mode = fs.statSync(CLAUDE_JSON).mode & 0o777;
+  const mode = fs.statSync(CLAUDE_JSON).mode & 0o777 || 0o600;
   fs.writeFileSync(tmp, JSON.stringify(cj, null, 2) + '\n', { mode });
   fs.renameSync(tmp, CLAUDE_JSON);
   return { key, bak };
@@ -449,7 +410,7 @@ function cmdDoctor() {
   else if (ts === 'true') ok('ENABLE_TOOL_SEARCH=true');
   else warn(`ENABLE_TOOL_SEARCH=${ts || '(auto)'} → solo se activa si las tools superan el umbral; recomiendo "true" (ccx init lo pone)`);
 
-  const user = userMcpServers(); const proj = readJSON(CLAUDE_JSON, {}).projects?.[CWD]?.mcpServers || {};
+  const user = userMcpServers(); const cjAll = readJSON(CLAUDE_JSON, {}); const proj = cjAll.projects?.[projectKeyFor(cjAll, CWD)]?.mcpServers || {};
   const mcpJson = readJSON(path.join(CWD, '.mcp.json'), {}).mcpServers || {};
   const n = Object.keys(user).length;
   (n > 3 ? warn : ok)(`MCPs en ámbito usuario: ${n}${n ? ' → ' + Object.keys(user).join(', ') : ''}`);
@@ -482,7 +443,8 @@ function cmdStatus() {
 }
 async function cmdLaunch(argv) {
   if (!fs.existsSync(P_STATE) && isTTY) await cmdUse([]);
-  const child = spawn(CLAUDE_BIN, argv, { stdio: 'inherit' });
+  const child = claudeSpawn(argv, { stdio: 'inherit' });
+  child.on('error', (e) => die(`No encuentro el binario "${claudeBinName()}" (${e.message})`));
   child.on('exit', (code) => process.exit(code ?? 0));
 }
 
@@ -513,6 +475,8 @@ const HELP = `${c.b('ccx')} — perfiles y modelos para Claude Code
   ccx models link <agente> <rol>        Hacer que un subagente tuyo siga un rol (p. ej. fullstack-developer coder)
   ccx status | doctor                   Estado del proyecto / diagnóstico de consumo
   ccx restore [MCP …]                   Devolver MCPs del catálogo al ámbito usuario (deshacer)
+  ccx install [flags de init]           Instala ccx/cx, el plugin y el reparto de modelos (lo que hace npx cc-stack install)
+  ccx uninstall [--restore|--no-restore] Quita plugin, bloque de CLAUDE.md y comandos
   ccx version
   cx [args de claude]                   Alias: elige perfiles si hace falta y arranca claude
 
@@ -520,7 +484,8 @@ const HELP = `${c.b('ccx')} — perfiles y modelos para Claude Code
   Valores: opus | sonnet | haiku | inherit | <id de modelo>
 `;
 const [cmd, ...argv] = process.argv.slice(2);
-const table = { restore: cmdRestore, version: cmdVersion, '--version': cmdVersion, init: cmdInit, use: cmdUse, models: cmdModels, connectors: cmdConnectors, doctor: cmdDoctor, status: cmdStatus, launch: cmdLaunch };
+const table = { restore: cmdRestore, version: cmdVersion, '--version': cmdVersion, init: cmdInit, use: cmdUse, models: cmdModels, connectors: cmdConnectors, doctor: cmdDoctor, status: cmdStatus, launch: cmdLaunch,
+  install: (a) => cmdInstall(a, PLUGIN_ROOT), uninstall: (a) => cmdUninstall(a, PLUGIN_ROOT) };
 if (!cmd || cmd === 'help' || cmd === '-h' || cmd === '--help') log(HELP);
 else if (table[cmd]) await table[cmd](argv);
 else die(`Comando desconocido: ${cmd}\n\n${HELP}`);

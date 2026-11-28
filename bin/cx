@@ -1,3 +1,4 @@
-#!/usr/bin/env bash
-# cx — arranca Claude Code con el perfil del proyecto (lo pide la primera vez)
-exec "$(dirname "$(readlink -f "$0" 2>/dev/null || realpath "$0")")/ccx" launch "$@"
+#!/usr/bin/env node
+// cx — arranca Claude Code con el perfil del proyecto (lo pide la primera vez). Equivale a `ccx launch`.
+process.argv.splice(2, 0, 'launch');
+await import('./ccx');

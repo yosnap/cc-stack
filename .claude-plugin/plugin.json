@@ -1,6 +1,6 @@
 {
   "name": "cc-stack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Perfiles de MCPs/plugins por proyecto y modelos por rol (Opus orquesta, Sonnet programa, Haiku documenta).",
   "author": { "name": "Paulo · iServisat" },
   "keywords": ["mcp", "models", "profiles", "cost"]
