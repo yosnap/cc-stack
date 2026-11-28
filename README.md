@@ -78,4 +78,4 @@ Dentro de Claude Code: `/cc-stack:stack` y `/cc-stack:models`.
 npm test     # tests con HOME temporal y un `claude` simulado (sin dependencias)
 ```
 
-MIT · Paulo · [iServisat](https://sn4p.dev) · [codeia.dev](https://codeia.dev)
+MIT · Paulo · [iServisat](https://sn4p.dev)
