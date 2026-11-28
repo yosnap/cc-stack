@@ -6,8 +6,8 @@ Reinicia Claude Code (`claude -c` retoma la conversación). Los MCPs no se recar
 **`/context` sigue mostrando muchos tokens de MCP.**
 Ejecuta `ccx doctor`. Lo más habitual es tener `ANTHROPIC_BASE_URL` apuntando a un proxy o switcher, o tener `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` activo. Revisa también los conectores de claude.ai con `/mcp`.
 
-**`install.sh` no pudo instalar el plugin.**
-Dentro de Claude Code: `/plugin marketplace add <ruta-del-repo>` y `/plugin install cc-stack@paulo-local`.
+**La instalación no pudo instalar el plugin.**
+Dentro de Claude Code: `/plugin marketplace add <carpeta estable>` (la ruta que imprime `npx cc-stack install`) y `/plugin install cc-stack@paulo-local`.
 
 **¿Mis tokens de los MCPs acaban en git?**
 No. El catálogo está en `~/.config/cc-stack` con permisos 600, y los MCPs de proyecto van en ámbito local, dentro de `~/.claude.json`. No se escribe nada en `.mcp.json`.
@@ -19,7 +19,7 @@ No. El catálogo está en `~/.config/cc-stack` con permisos 600, y los MCPs de p
 Porque `cc` es el compilador de C del sistema. Taparlo rompería `node-gyp` y otras compilaciones.
 
 **Quiero volver a como estaba.**
-Ejecuta `./uninstall.sh`. Para hacerlo a mano, usa `ccx restore` y las copias `*.bak-cc-stack-<fecha>`.
+Ejecuta `npx cc-stack uninstall`. Para hacerlo a mano, usa `ccx restore` y las copias de seguridad (`*.bak-cc-stack-AAAA-MM-DD`, `CLAUDE.md.bak-cc-stack` y `~/.claude.json.bak-ccx-*`; ver [instalación](instalacion.md)).
 
 **¿Funciona en Windows?**
-El CLI es Node puro, pero `install.sh` y `cx` son bash. En Windows puedes usar WSL o Git Bash, o lanzar `node bin/ccx …` directamente.
+Sí. Todo es Node: `npx cc-stack install` crea `ccx.cmd` y `cx.cmd` en `%LOCALAPPDATA%\cc-stack\shims` (añádela al PATH con el comando que te muestra). Si `claude` es un `.cmd` de npm, cc-stack lo ejecuta mediante `cmd.exe` escapando los argumentos. Está probado con tests y en el CI con `windows-latest`, pero no con un Windows real; si algo falla, abre una incidencia. Las claves de proyecto de `~/.claude.json` se buscan sin distinguir `\`/`/`, mayúsculas de unidad ni NFC; si no existe, se crea con `/` (formato no verificado).

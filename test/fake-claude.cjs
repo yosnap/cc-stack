@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Simula `claude mcp add-json|remove` y `claude plugin …` sobre $HOME/.claude.json
 const fs = require('fs');
-const f = process.env.HOME + '/.claude.json';
-const j = JSON.parse(fs.readFileSync(f, 'utf8'));
 const a = process.argv.slice(2);
+if (process.env.FAKE_LOG) fs.appendFileSync(process.env.FAKE_LOG, JSON.stringify(a) + '\n');
+if (a[0] === 'plugin') process.exit(0);
+const f = process.env.CCX_CLAUDE_JSON || ((process.env.HOME || process.env.USERPROFILE) + '/.claude.json');
+const j = JSON.parse(fs.readFileSync(f, 'utf8'));
 const scope = a[a.indexOf('-s') + 1];
 const cwd = process.cwd();
 if (a[0] === 'mcp' && a[1] === 'list') {
