@@ -1,0 +1,69 @@
+# cc-stack
+
+**Gasta menos en Claude Code** cargando en cada proyecto solo las herramientas que usa, y con el modelo adecuado para cada tipo de tarea.
+
+```
+Opus  → orquesta: planifica, decide, revisa
+Sonnet → programa (agente stack-coder)
+Haiku  → documenta (stack-docs) y hace tareas mecánicas (stack-quick)
+```
+
+- **Perfiles por proyecto.** Cada proyecto carga solo los MCPs y plugins que necesita. El resto no ocupa contexto.
+- **Core global.** Los plugins que usas siempre (planificación, tests, seguridad, branching…) siguen activos en todos los proyectos.
+- **Modelos por rol**, configurables en global o por proyecto. Si sale un modelo nuevo no tienes que tocar nada, y si quieres quedarte en una versión concreta la fijas.
+- **Varias cuentas.** Sirve igual para todas tus cuentas de Claude Code, incluidas las que usan `CLAUDE_CONFIG_DIR`.
+- **Sin dependencias.** Solo Node ≥ 18.
+
+## Instalación rápida
+
+```bash
+git clone https://github.com/yosnap/cc-stack.git ~/Developer/cc-stack
+cd ~/Developer/cc-stack
+./install.sh
+```
+
+Antes de modificar cualquier archivo guarda una copia de seguridad. Tienes los detalles en [docs/instalacion.md](docs/instalacion.md).
+
+## Uso en 30 segundos
+
+```bash
+cd mi-proyecto
+cx                        # la primera vez: «¿qué vas a usar?»; después arranca claude
+ccx use bloom pm          # cambiar perfiles
+ccx models set coder=opus # este proyecto programa con Opus
+ccx doctor                # ¿por qué estoy gastando tanto?
+```
+
+Dentro de Claude Code: `/cc-stack:stack` y `/cc-stack:models`.
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `ccx init [--core=a,b] [--keep=MCP,…]` | Crea el catálogo de MCPs y plugins, define el core, activa tool search y fija los modelos globales |
+| `ccx use [perfil\|mcp:X\|plugin:Y …]` | Elige qué carga el proyecto actual (interactivo si no pasas nada) |
+| `ccx use --list` / `--none` | Muestra las opciones en JSON / deja el proyecto solo con el core |
+| `ccx models [show]` | Muestra la tabla de modelos por rol (global y proyecto) |
+| `ccx models set k=v … [--global]` | Cambia roles (`coder=opus`) o fija versiones (`pin.sonnet=<id>`) |
+| `ccx models reset [--global]` | Vuelve a los valores por defecto |
+| `ccx models link <agente> <rol>` | Hace que un subagente tuyo siga un rol |
+| `ccx status` · `ccx doctor` | Estado del proyecto · diagnóstico de consumo |
+| `ccx restore [MCP …]` | Devuelve MCPs al ámbito usuario (deshacer) |
+| `cx [args]` | Lanza `claude` con el perfil del proyecto |
+
+## Documentación
+
+- [Instalación, varias cuentas y desinstalación](docs/instalacion.md)
+- [Uso: perfiles, core y skills](docs/uso.md)
+- [Modelos por rol y actualizaciones](docs/modelos.md)
+- [Consumo y contexto: por qué funciona](docs/consumo.md)
+- [Arquitectura: qué archivos toca](docs/arquitectura.md)
+- [FAQ y problemas comunes](docs/faq.md)
+
+## Desarrollo
+
+```bash
+npm test     # test de humo con un HOME falso y un `claude` simulado
+```
+
+MIT · Paulo · [iServisat](https://sn4p.dev) · [codeia.dev](https://codeia.dev)

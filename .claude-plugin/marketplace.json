@@ -1,0 +1,7 @@
+{
+  "name": "paulo-local",
+  "owner": { "name": "Paulo · iServisat" },
+  "plugins": [
+    { "name": "cc-stack", "source": "./", "description": "Perfiles de MCPs/plugins por proyecto y modelos por rol." }
+  ]
+}

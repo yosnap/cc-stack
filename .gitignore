@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+*.bak-cc-stack*
+.dist.tgz
+# Nunca subir catálogos con credenciales
+catalog.json

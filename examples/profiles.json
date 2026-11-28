@@ -1,0 +1,29 @@
+{
+  "profiles": {
+    "web": {
+      "description": "Next/React/Astro: docs de librerías",
+      "mcp": ["Context7"],
+      "plugins": []
+    },
+    "bloom": {
+      "description": "Gestor Bloom & My Flower",
+      "mcp": ["Bloom_Marbella"],
+      "plugins": []
+    },
+    "codeia": {
+      "description": "Plataforma codeia.dev: cursos, blog, recursos",
+      "mcp": ["CodeIA"],
+      "plugins": []
+    },
+    "media": {
+      "description": "Vídeo, voz y avatares",
+      "mcp": ["ElevenLabs", "Heygen"],
+      "plugins": []
+    },
+    "pm": {
+      "description": "Gestión de tareas y agenda",
+      "mcp": ["ClickUp"],
+      "plugins": []
+    }
+  }
+}
