@@ -1,3 +1,15 @@
+<p align="center">
+  <img src=".github/assets/banner.svg" alt="cc-stack: gasta menos en Claude Code cargando en cada proyecto solo sus herramientas y usando el modelo adecuado para cada tarea" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/yosnap/cc-stack/actions/workflows/test.yml"><img src="https://github.com/yosnap/cc-stack/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-2DD4BF" alt="Licencia MIT"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A5%2018-334155" alt="Node 18 o superior">
+  <img src="https://img.shields.io/badge/macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-334155" alt="macOS, Linux y Windows">
+  <img src="https://img.shields.io/badge/dependencias-0-334155" alt="Sin dependencias">
+</p>
+
 # cc-stack
 
 **Gasta menos en Claude Code** cargando en cada proyecto solo las herramientas que usa, y con el modelo adecuado para cada tipo de tarea.

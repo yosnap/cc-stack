@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">
+  <title id="t">cc-stack</title>
+  <desc id="d">Gasta menos en Claude Code: cada proyecto carga solo sus herramientas y cada tarea usa el modelo adecuado.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1016"/>
+      <stop offset="1" stop-color="#151D28"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.35" r="0.6">
+      <stop offset="0" stop-color="#2DD4BF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.035"/>
+    </pattern>
+    <style>
+      .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+      .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    </style>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+
+  <!-- Texto principal -->
+  <g transform="translate(80 150)">
+    <text class="mono" font-size="30" fill="#2DD4BF" font-weight="600">~/proyecto $</text>
+    <text class="mono" y="98" font-size="104" font-weight="700" fill="#F5F7FA" letter-spacing="-3">cc-stack</text>
+    <text class="sans" y="168" font-size="40" font-weight="600" fill="#E2E8F0">Gasta menos en Claude Code.</text>
+    <text class="sans" y="222" font-size="25" fill="#94A3B8">Cada proyecto carga solo sus herramientas</text>
+    <text class="sans" y="258" font-size="25" fill="#94A3B8">y cada tarea usa el modelo adecuado.</text>
+
+    <g transform="translate(0 312)">
+      <rect width="548" height="62" rx="12" fill="#0B1016" stroke="#2DD4BF" stroke-opacity="0.45"/>
+      <text class="mono" x="24" y="40" font-size="23" fill="#64748B">$</text>
+      <text class="mono" x="50" y="40" font-size="23" fill="#E2E8F0">npx github:yosnap/cc-stack install</text>
+    </g>
+  </g>
+
+  <!-- Modelos por rol -->
+  <g transform="translate(760 112)" class="sans">
+    <text class="mono" font-size="18" fill="#64748B" letter-spacing="2">MODELOS POR ROL</text>
+
+    <g transform="translate(0 26)">
+      <rect width="440" height="84" rx="14" fill="#1A2330" stroke="#F59E0B" stroke-opacity="0.55"/>
+      <circle cx="40" cy="42" r="14" fill="#F59E0B"/>
+      <text x="74" y="38" font-size="26" font-weight="700" fill="#F5F7FA">Opus</text>
+      <text x="74" y="64" font-size="19" fill="#94A3B8">orquesta: planifica, decide, revisa</text>
+    </g>
+    <g transform="translate(0 124)">
+      <rect width="440" height="84" rx="14" fill="#1A2330" stroke="#2DD4BF" stroke-opacity="0.55"/>
+      <circle cx="40" cy="42" r="14" fill="#2DD4BF"/>
+      <text x="74" y="38" font-size="26" font-weight="700" fill="#F5F7FA">Sonnet</text>
+      <text x="74" y="64" font-size="19" fill="#94A3B8">programa · stack-coder</text>
+    </g>
+    <g transform="translate(0 222)">
+      <rect width="440" height="84" rx="14" fill="#1A2330" stroke="#A78BFA" stroke-opacity="0.55"/>
+      <circle cx="40" cy="42" r="14" fill="#A78BFA"/>
+      <text x="74" y="38" font-size="26" font-weight="700" fill="#F5F7FA">Haiku</text>
+      <text x="74" y="64" font-size="19" fill="#94A3B8">documenta y tareas mecánicas</text>
+    </g>
+
+    <!-- Herramientas por proyecto -->
+    <text class="mono" y="356" font-size="18" fill="#64748B" letter-spacing="2">HERRAMIENTAS DEL PROYECTO</text>
+    <g transform="translate(0 374)" class="mono" font-size="17">
+      <rect width="118" height="40" rx="20" fill="#2DD4BF" fill-opacity="0.14" stroke="#2DD4BF" stroke-opacity="0.6"/>
+      <text x="59" y="26" text-anchor="middle" fill="#99F6E4">context7</text>
+      <rect x="130" width="108" height="40" rx="20" fill="#2DD4BF" fill-opacity="0.14" stroke="#2DD4BF" stroke-opacity="0.6"/>
+      <text x="184" y="26" text-anchor="middle" fill="#99F6E4">postgres</text>
+      <rect x="250" width="88" height="40" rx="20" fill="none" stroke="#334155" stroke-dasharray="5 5"/>
+      <text x="294" y="26" text-anchor="middle" fill="#475569" text-decoration="line-through">figma</text>
+      <rect x="350" width="90" height="40" rx="20" fill="none" stroke="#334155" stroke-dasharray="5 5"/>
+      <text x="395" y="26" text-anchor="middle" fill="#475569" text-decoration="line-through">slack</text>
+    </g>
+  </g>
+
+  <text class="sans" x="80" y="590" font-size="20" fill="#64748B">macOS · Linux · Windows   ·   Node ≥ 18, sin dependencias   ·   MIT</text>
+</svg>
