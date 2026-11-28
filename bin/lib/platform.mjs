@@ -89,10 +89,10 @@ export function projectKeyFor(cj, cwd, platform = process.platform) {
 export function installDir({ env = process.env, platform = process.platform, home = os.homedir() } = {}) {
   if (env.CCX_INSTALL_DIR) return env.CCX_INSTALL_DIR;
   if (platform === 'win32') return path.win32.join(env.LOCALAPPDATA || path.win32.join(home, 'AppData', 'Local'), 'cc-stack');
-  return path.join(env.XDG_DATA_HOME || path.join(home, '.local', 'share'), 'cc-stack');
+  return path.posix.join(env.XDG_DATA_HOME || path.posix.join(home, '.local', 'share'), 'cc-stack');
 }
 export function shimDir({ env = process.env, platform = process.platform, home = os.homedir() } = {}) {
   if (env.CCX_BIN_DIR) return env.CCX_BIN_DIR;
   if (platform === 'win32') return path.win32.join(installDir({ env, platform, home }), 'shims');
-  return path.join(home, '.local', 'bin');
+  return path.posix.join(home, '.local', 'bin');
 }
