@@ -38,7 +38,10 @@ Pasos de `install`:
    - pone `ENABLE_TOOL_SEARCH=true` y `"model": "opus"` en `settings.json`.
 5. **`ccx doctor`.** Diagnóstico final.
 
-Antes de tocar `~/.claude.json`, `settings.json`, `CLAUDE.md` o tus agentes se guarda una copia `*.bak-cc-stack-<fecha>`.
+Antes de modificar un archivo, `install` guarda una copia de seguridad junto a él:
+
+- `settings.json` y `~/.claude.json`: `<archivo>.bak-cc-stack-AAAA-MM-DD`, una por día.
+- `CLAUDE.md`: `CLAUDE.md.bak-cc-stack`, que se sobrescribe en cada instalación.
 
 ### Sin preguntas (scripts)
 
@@ -74,4 +77,4 @@ npx cc-stack uninstall --restore  # sin preguntar, los devuelve
 npx cc-stack uninstall --no-restore
 ```
 
-Opcionalmente devuelve los MCPs al ámbito usuario (`ccx restore`). Después desinstala el plugin, quita el bloque de `CLAUDE.md`, borra los lanzadores y la carpeta estable (solo si la creó cc-stack). No borra `~/.config/cc-stack` ni las copias de seguridad.
+Opcionalmente devuelve los MCPs al ámbito usuario (`ccx restore`). Después desinstala el plugin, quita el bloque de `CLAUDE.md` (antes guarda `CLAUDE.md.bak-cc-stack-uninstall`), borra los lanzadores que creó cc-stack y la carpeta estable, pero solo si contiene el marcador `.cc-stack-install`. No borra `~/.config/cc-stack` ni las copias de seguridad.

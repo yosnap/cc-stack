@@ -42,7 +42,21 @@ Si un MCP ya es global, no se duplica en el proyecto.
 
 ## `cx`, el lanzador
 
-`cx` sustituye a `claude`. Si el proyecto no tiene perfil todavía, te pregunta qué vas a usar. Después lanza `claude` con los argumentos que le pases (`cx -c`, `cx -p "…"`).
+`cx` sustituye a `claude`. Si el proyecto todavía no tiene estado de cc-stack y la terminal es interactiva, te pregunta qué vas a usar. Después lanza `claude` con los argumentos que le pases (`cx -c`, `cx -p "…"`).
+
+## Conectores de claude.ai
+
+`ccx connectors` lista los conectores de claude.ai y apaga o enciende los que no quieres en este proyecto:
+
+```bash
+ccx connectors                        # lista y estado en este proyecto
+ccx connectors off Gmail Zoom         # apaga por nombre
+ccx connectors off --all --except=Gmail
+ccx connectors on --all
+ccx connectors --refresh              # vuelve a leer la lista de conectores
+```
+
+Cierra Claude Code antes de aplicar el cambio y reinícialo después. Solo afecta a este proyecto y no toca los ajustes globales.
 
 ## Skills dentro de Claude Code
 

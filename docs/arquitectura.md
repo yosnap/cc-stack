@@ -26,7 +26,8 @@ cc-stack/
 | `~/.config/cc-stack/catalog.json` | ✔ | ✔ | MCPs (con credenciales, 600) y plugins conocidos; lista core |
 | `~/.config/cc-stack/profiles.json` | ✔ | solo lo crea | Tus perfiles |
 | `~/.config/cc-stack/models.json` | ✔ | ✔ | Roles, pins y links globales |
-| `~/.claude.json` | ✔ | vía `claude mcp …` | MCPs de usuario y locales por proyecto |
+| `~/.config/cc-stack/connectors.json` | ✔ | ✔ | Nombres de los conectores de claude.ai (caché de `ccx connectors --refresh`) |
+| `~/.claude.json` | ✔ | vía `claude mcp …`; `disabledMcpServers` directamente | MCPs de usuario y locales por proyecto; conectores apagados por proyecto |
 | `~/.claude/settings.json` | ✔ | ✔ | `model`, `env` (tool search, pins), `enabledPlugins` |
 | `~/.claude/agents/*.md` | ✔ | overrides generados, `link` | Modelo de los agentes |
 | `~/.claude/CLAUDE.md` | | `ccx install` | Bloque de delegación |
@@ -39,7 +40,8 @@ Respeta `CLAUDE_CONFIG_DIR` en lugar de `~/.claude`. El catálogo se puede mover
 ## Decisiones
 
 - **Los MCPs de proyecto van en ámbito local** (`claude mcp add-json -s local`) y no en `.mcp.json`. Así son privados, no acaban en git y no hace falta aprobarlos.
-- **Se usa la CLI oficial (`claude mcp …`)** para tocar `~/.claude.json`, en lugar de editarlo a mano, porque Claude Code reescribe ese archivo mientras está abierto.
+- **Se usa la CLI oficial (`claude mcp …`)** para añadir MCPs a `~/.claude.json`, en lugar de editarlo a mano, porque Claude Code reescribe ese archivo mientras está abierto.
+- **Los conectores de claude.ai se apagan con `disabledMcpServers`.** La CLI no ofrece esa operación, así que `ccx connectors` edita solo esa clave: guarda una copia `~/.claude.json.bak-ccx-AAAAMMDD-HHMMSS` y escribe en un archivo temporal que luego renombra. Por eso pide cerrar Claude Code antes de aplicar.
 - **Los plugins se apagan globalmente y se encienden por proyecto** con `enabledPlugins`. Los settings locales tienen prioridad sobre los de usuario.
 - **Plugin y no mod.** Los mods personalizan la app de Claude (escritorio y web). Este problema está en Claude Code (la CLI), donde los plugins son el mecanismo nativo.
 - **Lanzador y skill a la vez.** Los cambios de MCP necesitan reiniciar la sesión, así que lo cómodo es decidirlo antes de arrancar (`cx`). La skill cubre el caso de cambiar de idea a mitad de sesión.

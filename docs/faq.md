@@ -19,7 +19,7 @@ No. El catálogo está en `~/.config/cc-stack` con permisos 600, y los MCPs de p
 Porque `cc` es el compilador de C del sistema. Taparlo rompería `node-gyp` y otras compilaciones.
 
 **Quiero volver a como estaba.**
-Ejecuta `npx cc-stack uninstall`. Para hacerlo a mano, usa `ccx restore` y las copias `*.bak-cc-stack-<fecha>`.
+Ejecuta `npx cc-stack uninstall`. Para hacerlo a mano, usa `ccx restore` y las copias de seguridad (`*.bak-cc-stack-AAAA-MM-DD`, `CLAUDE.md.bak-cc-stack` y `~/.claude.json.bak-ccx-*`; ver [instalación](instalacion.md)).
 
 **¿Funciona en Windows?**
 Sí. Todo es Node: `npx cc-stack install` crea `ccx.cmd` y `cx.cmd` en `%LOCALAPPDATA%\cc-stack\shims` (añádela al PATH con el comando que te muestra). Si `claude` es un `.cmd` de npm, cc-stack lo ejecuta mediante `cmd.exe` escapando los argumentos. Está probado con tests y en el CI con `windows-latest`, pero no con un Windows real; si algo falla, abre una incidencia. Las claves de proyecto de `~/.claude.json` se buscan sin distinguir `\`/`/`, mayúsculas de unidad ni NFC; si no existe, se crea con `/` (formato no verificado).

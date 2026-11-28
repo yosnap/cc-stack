@@ -22,7 +22,7 @@ npx cc-stack install
 npx github:yosnap/cc-stack install
 ```
 
-Funciona igual en macOS, Linux y Windows (PowerShell, cmd o Git Bash). Desinstalar: `npx cc-stack uninstall`.
+Compatible con macOS, Linux y Windows (PowerShell, cmd o Git Bash). Windows solo está cubierto por los tests y el CI; no se ha probado en un equipo Windows real. Desinstalar: `npx cc-stack uninstall`.
 
 Antes de modificar cualquier archivo guarda una copia de seguridad. Tienes los detalles en [docs/instalacion.md](docs/instalacion.md).
 
@@ -30,7 +30,7 @@ Antes de modificar cualquier archivo guarda una copia de seguridad. Tienes los d
 
 ```bash
 cd mi-proyecto
-cx                        # la primera vez: «¿qué vas a usar?»; después arranca claude
+cx                        # primera vez en el proyecto: «¿qué vas a usar?»; después arranca claude
 ccx use bloom pm          # cambiar perfiles
 ccx models set coder=opus # este proyecto programa con Opus
 ccx doctor                # ¿por qué estoy gastando tanto?
@@ -50,10 +50,11 @@ Dentro de Claude Code: `/cc-stack:stack` y `/cc-stack:models`.
 | `ccx models [show]` | Muestra la tabla de modelos por rol (global y proyecto) |
 | `ccx models set k=v … [--global]` | Cambia roles (`coder=opus`) o fija versiones (`pin.sonnet=<id>`) |
 | `ccx models reset [--global]` | Vuelve a los valores por defecto |
-| `ccx models link <agente> <rol>` | Hace que un subagente tuyo siga un rol |
+| `ccx models link <agente> <rol>` · `unlink <agente>` | Hace que un subagente tuyo siga un rol, o deja de seguirlo |
 | `ccx status` · `ccx doctor` | Estado del proyecto · diagnóstico de consumo |
 | `ccx restore [MCP …]` | Devuelve MCPs al ámbito usuario (deshacer) |
 | `cx [args]` | Lanza `claude` con el perfil del proyecto |
+| `ccx version` · `ccx install` · `ccx uninstall` | Versión · instala o desinstala cc-stack (es lo que ejecuta `npx cc-stack …`) |
 
 ## Documentación
 
@@ -64,10 +65,17 @@ Dentro de Claude Code: `/cc-stack:stack` y `/cc-stack:models`.
 - [Arquitectura: qué archivos toca](docs/arquitectura.md)
 - [FAQ y problemas comunes](docs/faq.md)
 
+## Contribuir y seguridad
+
+- [Cómo contribuir](CONTRIBUTING.md)
+- [Código de conducta](CODE_OF_CONDUCT.md)
+- [Política de seguridad y reporte de vulnerabilidades](SECURITY.md)
+- [Licencia MIT](LICENSE)
+
 ## Desarrollo
 
 ```bash
-npm test     # test de humo con un HOME falso y un `claude` simulado
+npm test     # tests con HOME temporal y un `claude` simulado (sin dependencias)
 ```
 
 MIT · Paulo · [iServisat](https://sn4p.dev) · [codeia.dev](https://codeia.dev)
